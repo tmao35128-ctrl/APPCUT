@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APPCUT｜個人開発アプリ紹介動画</title>
+<meta name="description" content="個人開発アプリ専門。アプリの画面録画を、15秒で伝わる紹介動画にします。">
+<style>
+:root{--bg:#0b0d12;--panel:#141824;--line:#262d42;--text:#f4f6fb;--muted:#a7b0c4;--accent:#7c5cff;--accent2:#22d3ee}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+a{color:inherit}.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;background:rgba(11,13,18,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:5}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0}.logo{font-weight:800;letter-spacing:.14em}
+.btn{display:inline-block;padding:12px 22px;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;text-decoration:none;font-weight:700;border:0;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.hero{padding:84px 0 56px;text-align:center}.eyebrow{color:var(--accent2);font-weight:700;letter-spacing:.12em;font-size:13px}
+h1{font-size:clamp(34px,6vw,62px);line-height:1.18;margin:16px 0}h2{font-size:clamp(24px,4vw,36px);margin:0 0 14px}
+.lead{color:var(--muted);max-width:680px;margin:0 auto 28px}.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+section{padding:56px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}.card p{color:var(--muted)}
+.compare{max-width:720px;margin:28px auto 0}.phones{position:relative;height:360px;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#10131d}
+.layer{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+.before{background:linear-gradient(160deg,#232733,#171b26);color:#9aa3b8}.after{background:linear-gradient(160deg,#3b2a8f,#0e4b63);clip-path:inset(0 0 0 50%)}
+.phone{width:150px;height:300px;border:2px solid rgba(255,255,255,.35);border-radius:28px;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.22)}
+input[type=range]{width:100%;margin-top:14px;accent-color:var(--accent)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+.tab[aria-selected=true]{background:var(--accent);border-color:var(--accent)}
+.demo{height:190px;border:1px solid var(--line);border-radius:18px;background:var(--panel);display:grid;place-items:center;overflow:hidden}
+.dot{width:74px;height:74px;border-radius:22px;background:linear-gradient(135deg,var(--accent),var(--accent2));animation:move 2.4s ease-in-out infinite}
+@keyframes move{0%{transform:translateX(-130px) scale(.85);opacity:.35}55%{transform:translateX(40px) scale(1.08);opacity:1}100%{transform:translateX(130px) scale(1);opacity:.9}}
+ol,ul{color:var(--muted);padding-left:1.3em}details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:10px 0}
+summary{cursor:pointer;font-weight:700}details p{color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);text-align:center}
+.note{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><div class="logo">APPCUT</div><a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfwfgpUKbGh0O2GDaLPIanjfU7HhPckEbKbPMHRXtBvBqO_BQ/viewform?usp=dialog">制作を相談する</a></div></header>
+<main>
+<div class="wrap hero">
+<p class="eyebrow">個人開発アプリ専門｜15秒で伝わる紹介動画</p>
+<h1>アプリの画面録画を、<br>CMにする。</h1>
+<p class="lead">「作ったのにDLされない」を、見せ方で変える。あなたのアプリのいちばん伝わる瞬間を、短い紹介動画に仕上げます。</p>
+<div class="actions"><a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfwfgpUKbGh0O2GDaLPIanjfU7HhPckEbKbPMHRXtBvBqO_BQ/viewform?usp=dialog">制作依頼フォームへ</a><a class="btn ghost" href="https://www.instagram.com/appcut_video/">Instagramで作例を見る</a><a class="btn ghost" href="https://x.com/appcut_video">Xで見る</a></div>
+<div class="compare" aria-label="Before After 比較">
+<div class="phones">
+<div class="layer before"><div class="phone">画面録画<br>そのまま</div></div>
+<div class="layer after" id="afterLayer"><div class="phone"><strong>伝わる<br>見せ方へ</strong></div></div>
+</div>
+<input type="range" id="compareRange" min="0" max="100" value="50" aria-label="BeforeとAfterの境目を動かす">
+<p class="note">スライダーを動かして、見せ方の違いを比べてください。</p>
+</div>
+</div>
+
+<section><div class="wrap">
+<h2>同じアプリでも、動かし方で変わる</h2>
+<p class="lead" style="margin:0">左だけ安っぽく見える理由は、だいたいこの3つです。</p>
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" aria-selected="true" data-text="全部いっぺんに出さず、1つずつ出す。視線が迷いません。">01 1つずつ出す</button>
+<button class="tab" role="tab" aria-selected="false" data-text="ずっと同じ速さではなく、速く出て、最後はゆっくり止める。気持ちよく見えます。">02 そっと止める</button>
+<button class="tab" role="tab" aria-selected="false" data-text="ずっと全体を見せず、見せたい所に寄る。伝えたい機能が主役になります。">03 見せたい所に寄る</button>
+</div>
+<div class="demo"><div class="dot" aria-hidden="true"></div></div>
+<p id="tabText">全部いっぺんに出さず、1つずつ出す。視線が迷いません。</p>
+</div></section>
+
+<section><div class="wrap">
+<h2>作例</h2>
+<div class="grid">
+<div class="card"><h3>アカウント紹介</h3><p>アプリの画面録画を、CMにする。APPCUTの考え方を15秒で。</p><a href="https://www.instagram.com/reel/Dg2E8hLxpDx/">Instagramで見る →</a></div>
+<div class="card"><h3>同じアプリなのに、左だけ安っぽく見える理由</h3><p>同じ画面を並べて、動かし方の3つの違いを比べた回です。</p><a href="https://www.instagram.com/reel/Dg7e2Xnxs7p/">Instagramで見る →</a></div>
+</div>
+<p class="note">※作例の画面のアプリは、見本のために作った架空のものです。</p>
+</div></section>
+
+<section><div class="wrap">
+<h2>制作の流れ</h2>
+<div class="grid">
+<div class="card"><h3>1. 相談</h3><p>フォーム、Instagram・XのDM、または <a href="mailto:hello@asobinote.com">hello@asobinote.com</a> で、アプリと紹介したい機能を教えてください。</p></div>
+<div class="card"><h3>2. 素材の共有</h3><p>画面録画やスクリーンショットなど、使える素材を共有してください。</p></div>
+<div class="card"><h3>3. 制作・確認</h3><p>構成を決めて動画に仕上げ、確認していただいてからお渡しします。</p></div>
+</div>
+<h2 style="margin-top:44px">依頼前に用意するもの</h2>
+<ul><li>アプリ名とストアURL</li><li>いちばん紹介したい機能・使いどころ</li><li>画面録画や画像などの素材</li><li>完成動画を実績として掲載してよいかどうか</li></ul>
+</div></section>
+
+<section><div class="wrap">
+<h2>料金プラン</h2>
+<div class="card" style="text-align:center"><h3>アプリ紹介動画</h3><p style="font-size:40px;font-weight:800;color:var(--text);margin:8px 0">一律 800円</p><p>現在は一律800円で制作しています。依頼はフォーム、Instagram・XのDM、または <a href="mailto:hello@asobinote.com">hello@asobinote.com</a> へ。</p></div>
+</div></section>
+
+<section><div class="wrap">
+<h2>よくある質問</h2>
+<details><summary>料金はいくらですか？</summary><p>現在は一律800円です。まずはフォーム、DM、または hello@asobinote.com でご相談ください。</p></details>
+<details><summary>素材が少なくても大丈夫ですか？</summary><p>画面録画があれば始められます。足りないものは相談しながら決めます。</p></details>
+<details><summary>相談だけでもいいですか？</summary><p>はい。作るかどうか決まっていなくても、まずはご相談ください。</p></details>
+<div style="text-align:center;margin-top:36px"><a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfwfgpUKbGh0O2GDaLPIanjfU7HhPckEbKbPMHRXtBvBqO_BQ/viewform?usp=dialog">制作を相談する</a></div>
+</div></section>
+</main>
+<footer><div class="wrap">APPCUT｜個人開発アプリ紹介動画<br><a href="https://www.instagram.com/appcut_video/">Instagram @appcut_video</a>　<a href="https://x.com/appcut_video">X @appcut_video</a>　<a href="mailto:hello@asobinote.com">hello@asobinote.com</a></div></footer>
+<script>
+const range=document.getElementById('compareRange'),after=document.getElementById('afterLayer');
+range.addEventListener('input',()=>{after.style.clipPath=`inset(0 0 0 ${range.value}%)`});
+document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{
+document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected','false'));
+tab.setAttribute('aria-selected','true');
+document.getElementById('tabText').textContent=tab.dataset.text;
+}));
+</script>
+</body>
+</html>
