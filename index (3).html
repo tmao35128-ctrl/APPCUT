@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<title>APPCUT｜アプリ紹介動画の制作</title>
+<meta name="description" content="APPCUTは、個人開発アプリの紹介動画を作る制作サービスです。現在は紹介動画1本、一律800円。画面録画のままでは伝わらない魅力を、短い動画で届けます。" />
+<style>
+  :root{
+    --bg:#f4f4f2; --surface:#ffffff; --ink:#101012; --muted:#5c5c60;
+    --line:#e2e2de; --accent:#ff4d2e; --accent-ink:#ffffff;
+    --hero-bg:#0b0b0d; --hero-ink:#f5f5f2; --hero-muted:#a7a7ad;
+    --chip:#ececea;
+    --radius:18px;
+    --font:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;
+    --font-en:"Avenir Next","Helvetica Neue","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e0e10; --surface:#17171a; --ink:#f2f2ef; --muted:#a3a3a9;
+      --line:#26262b; --chip:#1e1e22;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--font); font-weight:500; line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  a{color:inherit}
+  button{font-family:inherit; cursor:pointer}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 20px}
+  .en{font-family:var(--font-en)}
+
+  /* ---------- nav ---------- */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    background:color-mix(in srgb, var(--hero-bg) 88%, transparent);
+    backdrop-filter:blur(12px); color:var(--hero-ink);
+    border-bottom:1px solid #222227;
+  }
+  .nav-in{display:flex; align-items:center; gap:20px; height:60px}
+  .wordmark{font-family:var(--font-en); font-weight:900; letter-spacing:.14em; font-size:19px; text-decoration:none; display:flex; align-items:center; gap:9px; min-height:40px}
+  .wordmark .dot{width:9px; height:9px; border-radius:50%; background:var(--accent); flex:none}
+  .nav-links{display:flex; gap:4px; margin-left:auto}
+  .nav-links a{text-decoration:none; font-size:14px; font-weight:700; padding:10px 12px; border-radius:999px; color:var(--hero-muted)}
+  .nav-links a:hover{color:var(--hero-ink)}
+  .nav-cta{
+    margin-left:8px; background:var(--accent); color:var(--accent-ink); text-decoration:none;
+    font-weight:900; font-size:14px; padding:11px 18px; border-radius:999px; white-space:nowrap;
+  }
+  @media (max-width:640px){ .nav-links{display:none} .nav-cta{margin-left:auto} }
+
+  /* ---------- hero ---------- */
+  .hero{background:var(--hero-bg); color:var(--hero-ink); overflow:hidden; position:relative}
+  .hero::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(560px 380px at 82% 18%, rgba(255,77,46,.20), transparent 65%),
+      radial-gradient(480px 420px at 8% 90%, rgba(64,90,255,.16), transparent 65%);
+  }
+  .hero-in{position:relative; display:grid; grid-template-columns:1.05fr .95fr; gap:48px; padding:72px 20px 84px; align-items:center}
+  .rec{display:inline-flex; align-items:center; gap:10px; font-family:var(--font-en); font-size:13px; letter-spacing:.18em; color:var(--hero-muted); font-weight:700}
+  .rec .lamp{width:10px; height:10px; border-radius:50%; background:var(--accent); animation:blink 1.6s steps(1) infinite}
+  @keyframes blink{50%{opacity:.25}}
+  @media (prefers-reduced-motion: reduce){ .rec .lamp{animation:none} }
+  h1{
+    margin:22px 0 0; font-size:clamp(31px,8.4vw,52px); white-space:nowrap; line-height:1.22; font-weight:900; letter-spacing:.01em;
+  }
+  h1 .hl{color:var(--accent)}
+  .hero-lead{margin:24px 0 0; color:var(--hero-muted); font-size:17px; max-width:34em}
+  .hero-ctas{display:flex; flex-wrap:wrap; gap:14px; margin-top:36px}
+  .btn{
+    display:inline-flex; align-items:center; gap:10px; text-decoration:none; font-weight:900;
+    padding:16px 28px; border-radius:999px; font-size:16px; min-height:52px;
+    transition:transform .15s ease, background .15s ease;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--accent); color:var(--accent-ink)}
+  .btn-primary:hover{background:#ff6347}
+  .btn-ghost{border:1.5px solid #3a3a41; color:var(--hero-ink)}
+  .btn-ghost:hover{border-color:#5a5a63}
+  .hero-note{margin-top:20px; font-size:13.5px; color:var(--hero-muted)}
+  .hero-note a{color:var(--hero-ink); font-weight:700; text-underline-offset:3px}
+  .mail-addr{font-weight:700; user-select:all; -webkit-user-select:all}
+  .hero-note .mail-addr{color:var(--hero-ink)}
+  .price-cta .mail-addr{color:var(--hero-ink)}
+  .foot-in .mail-addr{padding:8px 2px; display:inline-block}
+
+  /* before / after */
+  .ba-zone{display:flex; flex-direction:column; align-items:center; gap:16px}
+  .ba{
+    --pos:44%;
+    position:relative; width:min(330px,84vw); aspect-ratio:9/16.4;
+    border-radius:38px; overflow:hidden; background:#000;
+    border:1px solid #33333a; box-shadow:0 34px 80px rgba(0,0,0,.55);
+    touch-action:none; user-select:none; -webkit-user-select:none;
+  }
+  .ba-layer{position:absolute; inset:0}
+  .ba-after{clip-path:inset(0 0 0 var(--pos))}
+  .ba-handle{
+    position:absolute; top:0; bottom:0; left:var(--pos); width:2px; margin-left:-1px;
+    background:#fff; z-index:5; pointer-events:none;
+    box-shadow:0 0 14px rgba(0,0,0,.5);
+  }
+  .ba-knob{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:46px; height:46px; border-radius:50%; background:#fff; color:#111;
+    display:grid; place-items:center; font-family:var(--font-en); font-weight:900; font-size:15px;
+    box-shadow:0 6px 20px rgba(0,0,0,.45);
+  }
+  .ba-tag{
+    position:absolute; top:16px; z-index:4; font-family:var(--font-en); font-weight:900;
+    font-size:11px; letter-spacing:.16em; padding:6px 11px; border-radius:999px;
+  }
+  .ba-tag.before{left:14px; background:rgba(0,0,0,.55); color:#d8d8d8}
+  .ba-tag.after{right:14px; background:var(--accent); color:#fff}
+  .ba input[type="range"]{
+    position:absolute; inset:0; width:100%; height:100%; margin:0; cursor:ew-resize; z-index:6;
+    -webkit-appearance:none; appearance:none; background:transparent;
+  }
+  .ba input[type="range"]::-webkit-slider-runnable-track{background:transparent}
+  .ba input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none; width:52px; height:100%; background:transparent; border:none}
+  .ba input[type="range"]::-moz-range-track{background:transparent}
+  .ba input[type="range"]::-moz-range-thumb{width:52px; height:100%; background:transparent; border:none; border-radius:0}
+  .ba input[type="range"]:focus-visible{outline:3px solid var(--accent); outline-offset:-3px; border-radius:38px}
+  .ba-caption{color:var(--hero-muted); font-size:13.5px; text-align:center; margin:0}
+  .ba-caption strong{color:var(--hero-ink)}
+
+  /* fake app screens */
+  .screen{position:absolute; inset:0; padding:52px 22px 26px; display:flex; flex-direction:column}
+  .screen-before{background:#e9e9e7; color:#6d6d6d}
+  .screen-before .app-name{font-size:15px; font-weight:700; color:#8a8a8a}
+  .screen-before .timer{font-family:var(--font-en); font-size:44px; font-weight:700; color:#9a9a9a; margin-top:44px; text-align:center}
+  .screen-before .rows{margin-top:36px; display:grid; gap:10px}
+  .screen-before .row{background:#dededb; border-radius:10px; height:44px}
+  .screen-before .flat-btn{margin-top:auto; background:#c9c9c6; color:#7c7c7c; text-align:center; padding:13px; border-radius:10px; font-size:14px; font-weight:700}
+  .screen-after{
+    background:linear-gradient(165deg,#171b3d 0%,#2b1a5e 52%,#7a1e4f 100%); color:#fff;
+  }
+  .screen-after .glow{position:absolute; width:260px; height:260px; border-radius:50%; right:-90px; top:60px; background:radial-gradient(circle,rgba(255,120,80,.55),transparent 68%)}
+  .screen-after .app-name{font-family:var(--font-en); font-weight:900; letter-spacing:.22em; font-size:13px; position:relative; text-align:center}
+  .screen-after .catch{position:relative; margin-top:56px; font-size:31px; font-weight:900; line-height:1.35; text-align:center}
+  .screen-after .catch span{color:#ffb59d}
+  .screen-after .timer{
+    position:relative; margin-top:30px; align-self:center;
+    font-family:var(--font-en); font-weight:900; font-size:21px;
+    background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.35);
+    padding:10px 18px; border-radius:999px; backdrop-filter:blur(4px);
+  }
+  .screen-after .chips{position:relative; display:flex; gap:8px; margin-top:18px; flex-wrap:wrap; justify-content:center}
+  .screen-after .chip{font-size:12px; font-weight:700; background:rgba(255,255,255,.16); padding:6px 12px; border-radius:999px}
+  .screen-after .cta{
+    position:relative; margin-top:auto; background:#fff; color:#1c1440; text-align:center;
+    font-weight:900; padding:16px; border-radius:16px; font-size:16px;
+    box-shadow:0 14px 34px rgba(0,0,0,.35);
+  }
+  .screen-after .pop{animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
+  .screen-after .pop:nth-child(2){animation-delay:.08s}
+  @keyframes pop{from{opacity:0; transform:translateY(16px) scale(.96)} to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion: reduce){ .screen-after .pop{animation:none} }
+
+  /* film strip divider */
+  .strip{background:var(--hero-bg); padding:0 0 34px; overflow:hidden}
+  .strip-track{
+    display:flex; gap:10px; width:max-content; padding:10px 0;
+    border-top:1px dashed #33333a; border-bottom:1px dashed #33333a;
+    animation:scroll-x 36s linear infinite;
+  }
+  @keyframes scroll-x{to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion: reduce){ .strip-track{animation:none} }
+  .frame{
+    flex:none; width:118px; height:66px; border-radius:8px; position:relative; overflow:hidden;
+    display:grid; place-items:center; color:rgba(255,255,255,.92);
+    font-family:var(--font-en); font-weight:900; font-size:11px; letter-spacing:.14em;
+  }
+  .frame:nth-child(4n+1){background:linear-gradient(135deg,#232a6b,#7a1e4f)}
+  .frame:nth-child(4n+2){background:linear-gradient(135deg,#0d4d4a,#1d7a5f)}
+  .frame:nth-child(4n+3){background:linear-gradient(135deg,#5e2b12,#c2451e)}
+  .frame:nth-child(4n+4){background:linear-gradient(135deg,#333,#111)}
+
+  /* ---------- sections ---------- */
+  section{padding:88px 0}
+  .sec-head{max-width:720px}
+  .sec-kicker{font-family:var(--font-en); font-weight:900; letter-spacing:.22em; font-size:12.5px; color:var(--accent); margin:0}
+  h2{margin:14px 0 0; font-size:clamp(28px,4.4vw,42px); font-weight:900; line-height:1.35}
+  .sec-lead{margin:18px 0 0; color:var(--muted); font-size:16.5px}
+
+  /* principles */
+  .principles{display:grid; grid-template-columns:1fr 340px; gap:56px; margin-top:52px; align-items:start}
+  .p-tabs{display:grid; gap:14px}
+  .p-tab{
+    text-align:left; width:100%; background:var(--surface); color:var(--ink);
+    border:1.5px solid var(--line); border-radius:var(--radius); padding:22px 24px;
+    display:grid; grid-template-columns:auto 1fr; gap:6px 18px; align-items:baseline;
+    transition:border-color .15s ease;
+  }
+  .p-tab .num{font-family:var(--font-en); font-weight:900; font-size:15px; color:var(--muted)}
+  .p-tab .p-title{font-size:19px; font-weight:900; line-height:1.5}
+  .p-tab .p-title .from{color:var(--muted); font-weight:700}
+  .p-tab .p-title .arrow{color:var(--accent); padding:0 4px}
+  .p-tab .p-desc{grid-column:2; color:var(--muted); font-size:14.5px; margin:0}
+  .p-tab[aria-selected="true"]{border-color:var(--accent)}
+  .p-tab[aria-selected="true"] .num{color:var(--accent)}
+  .demo-zone{display:flex; flex-direction:column; align-items:center; gap:14px; position:sticky; top:92px}
+  .demo{
+    position:relative; width:min(300px,80vw); aspect-ratio:9/16.4; border-radius:36px; overflow:hidden;
+    background:linear-gradient(165deg,#101736,#2b1a5e 55%,#7a1e4f); color:#fff;
+    border:1px solid var(--line); box-shadow:0 24px 60px rgba(0,0,0,.28);
+  }
+  .demo .d-app{position:absolute; top:34px; left:22px; font-family:var(--font-en); font-weight:900; letter-spacing:.22em; font-size:12px}
+  .demo .d-el{position:absolute; left:22px; right:22px; border-radius:16px}
+  .demo .d-hero{top:96px; height:118px; background:linear-gradient(135deg,#ff7a4d,#ff4d6d); display:grid; place-items:center; font-weight:900; font-size:20px}
+  .demo .d-card{height:64px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28); display:flex; align-items:center; padding:0 18px; font-weight:700; font-size:14.5px}
+  .demo .d-card.c1{top:232px} .demo .d-card.c2{top:310px} .demo .d-card.c3{top:388px}
+  .demo .d-cta{bottom:26px; height:56px; background:#fff; color:#1c1440; display:grid; place-items:center; font-weight:900; font-size:16px}
+  /* mode 1: stagger */
+  .demo.mode-1 .d-el{animation:rise .65s cubic-bezier(.2,1.3,.4,1) both}
+  .demo.mode-1 .d-hero{animation-delay:.05s} .demo.mode-1 .d-card.c1{animation-delay:.35s}
+  .demo.mode-1 .d-card.c2{animation-delay:.65s} .demo.mode-1 .d-card.c3{animation-delay:.95s}
+  .demo.mode-1 .d-cta{animation-delay:1.3s}
+  @keyframes rise{from{opacity:0; transform:translateY(26px)} to{opacity:1; transform:none}}
+  /* mode 2: ease */
+  .demo.mode-2 .d-hero{animation:slide-ease 1.5s cubic-bezier(.16,1,.3,1) both}
+  .demo.mode-2 .d-card{animation:slide-ease 1.5s cubic-bezier(.16,1,.3,1) both}
+  .demo.mode-2 .d-card.c1{animation-delay:.15s} .demo.mode-2 .d-card.c2{animation-delay:.3s}
+  .demo.mode-2 .d-card.c3{animation-delay:.45s} .demo.mode-2 .d-cta{animation:slide-ease 1.5s cubic-bezier(.16,1,.3,1) .6s both}
+  @keyframes slide-ease{from{opacity:0; transform:translateX(120%)} to{opacity:1; transform:none}}
+  /* mode 3: zoom */
+  .demo.mode-3 .d-inner{position:absolute; inset:0; animation:zoom-in 2.2s cubic-bezier(.3,.7,.3,1) both; transform-origin:50% 38%}
+  @keyframes zoom-in{from{transform:scale(1)} to{transform:scale(1.55)}}
+  .demo.mode-3 .d-focus{
+    position:absolute; top:88px; left:14px; right:14px; height:134px; z-index:3;
+    border:2px solid #ffb59d; border-radius:20px; animation:focus-in .5s ease 1.5s both;
+  }
+  @keyframes focus-in{from{opacity:0; transform:scale(1.06)} to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion: reduce){
+    .demo .d-el,.demo.mode-3 .d-inner,.demo.mode-3 .d-focus{animation:none !important}
+  }
+  .replay{
+    background:none; border:1.5px solid var(--line); color:var(--ink); font-weight:900; font-size:14px;
+    padding:11px 22px; border-radius:999px; min-height:44px;
+  }
+  .replay:hover{border-color:var(--accent); color:var(--accent)}
+
+  /* works */
+  .works{background:var(--surface); border-top:1px solid var(--line); border-bottom:1px solid var(--line)}
+  .work-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:22px; margin-top:52px}
+  .work{
+    display:grid; grid-template-columns:168px 1fr; gap:24px; text-decoration:none;
+    border:1.5px solid var(--line); border-radius:22px; padding:22px; background:var(--bg);
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .work:hover{border-color:var(--accent); transform:translateY(-3px)}
+  .poster{
+    aspect-ratio:9/13; border-radius:16px; position:relative; overflow:hidden; color:#fff;
+    display:flex; flex-direction:column; justify-content:flex-end; padding:16px;
+  }
+  .poster.p1{background:linear-gradient(160deg,#141a45,#7a1e4f)}
+  .poster.p2{background:linear-gradient(160deg,#0c3f3c,#1d7a5f)}
+  .poster .play{
+    position:absolute; top:14px; left:14px; width:38px; height:38px; border-radius:50%;
+    background:rgba(255,255,255,.92); color:#111; display:grid; place-items:center; font-size:13px;
+  }
+  .poster .p-copy{font-weight:900; font-size:15px; line-height:1.5}
+  .work .w-tag{font-family:var(--font-en); font-size:11.5px; font-weight:900; letter-spacing:.18em; color:var(--accent)}
+  .work h3{margin:10px 0 0; font-size:20px; font-weight:900; line-height:1.5}
+  .work p{margin:10px 0 0; color:var(--muted); font-size:14.5px}
+  .work .w-link{margin-top:16px; font-weight:900; font-size:14.5px; color:var(--accent)}
+  .works-note{margin-top:26px; color:var(--muted); font-size:13.5px}
+
+  /* for whom */
+  .for-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:52px}
+  .for-card{background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius); padding:28px 26px}
+  .for-card .f-num{font-family:var(--font-en); font-weight:900; color:var(--accent); font-size:14px; letter-spacing:.14em}
+  .for-card h3{margin:12px 0 0; font-size:18.5px; font-weight:900; line-height:1.55}
+  .for-card p{margin:10px 0 0; color:var(--muted); font-size:14.5px}
+
+  /* pricing */
+  .hero-note strong{color:var(--hero-ink)}
+  .pricing{background:var(--surface); border-top:1px solid var(--line); border-bottom:1px solid var(--line)}
+  .price-panel{
+    margin-top:52px; background:var(--hero-bg); color:var(--hero-ink);
+    border-radius:26px; padding:44px; display:grid;
+    grid-template-columns:1fr auto; gap:28px 56px; align-items:center;
+  }
+  .price-plan{font-family:var(--font-en); font-weight:900; letter-spacing:.18em; font-size:12.5px; color:var(--accent); margin:0}
+  .price-panel h3{margin:14px 0 0; font-size:clamp(24px,3.4vw,32px); font-weight:900; line-height:1.45}
+  .price-panel .price-desc{margin:14px 0 0; color:var(--hero-muted); font-size:15.5px; max-width:32em}
+  .price-figure{text-align:right}
+  .price-flat{
+    display:inline-block; background:var(--accent); color:var(--accent-ink);
+    font-weight:900; font-size:13px; letter-spacing:.14em;
+    padding:5px 14px; border-radius:999px;
+  }
+  .price-amount{
+    margin:10px 0 0; font-family:var(--font-en); font-weight:900;
+    font-size:clamp(64px,10vw,96px); line-height:1; letter-spacing:-.01em; white-space:nowrap;
+  }
+  .price-amount .yen{font-family:var(--font); font-size:.34em; font-weight:900; margin-left:6px}
+  .price-per{margin:12px 0 0; color:var(--hero-muted); font-size:14.5px; font-weight:700}
+  .price-cta{grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:14px; align-items:center;
+    border-top:1px dashed #33333a; padding-top:28px}
+  .price-cta p{margin:0; color:var(--hero-muted); font-size:14px}
+  .price-cta p a{color:var(--hero-ink); font-weight:700; text-underline-offset:3px}
+  @media (max-width:760px){
+    .price-panel{grid-template-columns:1fr; padding:32px 26px}
+    .price-figure{text-align:left}
+    .price-cta .btn{flex:1; justify-content:center; white-space:nowrap}
+  }
+
+  /* flow */
+  .flow{background:var(--hero-bg); color:var(--hero-ink)}
+  .flow .sec-lead{color:var(--hero-muted)}
+  .steps{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:52px}
+  .step{border:1.5px solid #2b2b31; border-radius:var(--radius); padding:26px 24px; background:#121215}
+  .step .s-num{font-family:var(--font-en); font-weight:900; font-size:30px; color:var(--accent)}
+  .step h3{margin:14px 0 0; font-size:17.5px; font-weight:900}
+  .step p{margin:10px 0 0; color:var(--hero-muted); font-size:14px}
+  .prep{margin-top:44px; border:1.5px dashed #3a3a41; border-radius:var(--radius); padding:28px}
+  .prep h3{margin:0; font-size:17.5px; font-weight:900}
+  .prep ul{margin:16px 0 0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(2,1fr); gap:10px 32px}
+  .prep li{display:flex; gap:12px; align-items:baseline; color:var(--hero-muted); font-size:15px}
+  .prep li::before{content:""; flex:none; width:8px; height:8px; border-radius:2px; background:var(--accent); transform:translateY(-1px)}
+
+  /* faq */
+  .faq-list{margin-top:48px; display:grid; gap:12px; max-width:820px}
+  details{background:var(--surface); border:1.5px solid var(--line); border-radius:16px; padding:0 24px}
+  summary{
+    cursor:pointer; font-weight:900; font-size:16px; padding:20px 0; list-style:none;
+    display:flex; justify-content:space-between; align-items:center; gap:16px; min-height:44px;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+"; font-family:var(--font-en); font-size:22px; color:var(--accent); flex:none}
+  details[open] summary::after{content:"−"}
+  details p{margin:0 0 22px; color:var(--muted); font-size:15px}
+
+  /* final cta */
+  .final{background:var(--hero-bg); color:var(--hero-ink); text-align:center; position:relative; overflow:hidden}
+  .final::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(620px 360px at 50% 0%, rgba(255,77,46,.22), transparent 65%);
+  }
+  .final-in{position:relative}
+  .final h2{font-size:clamp(30px,5vw,48px)}
+  .final .sec-lead{color:var(--hero-muted); max-width:36em; margin-left:auto; margin-right:auto}
+  .final .hero-ctas{justify-content:center}
+  footer{background:var(--hero-bg); color:var(--hero-muted); border-top:1px solid #222227; padding:30px 0 40px; font-size:13.5px}
+  .foot-in{display:flex; flex-wrap:wrap; gap:14px 28px; align-items:center}
+  .foot-in a{text-decoration:none; font-weight:700; padding:8px 2px; display:inline-block}
+  .foot-in a:hover{color:var(--hero-ink)}
+  .foot-brand{font-family:var(--font-en); font-weight:900; letter-spacing:.14em; color:var(--hero-ink)}
+
+  .reveal{opacity:1}
+  @media (prefers-reduced-motion: reduce){ .reveal{opacity:1; transform:none; transition:none} }
+
+  @media (max-width:900px){
+    .hero-in{grid-template-columns:1fr; padding:52px 20px 64px; gap:44px}
+    .principles{grid-template-columns:1fr; gap:36px}
+    .demo-zone{position:static; order:-1}
+    .work-grid{grid-template-columns:1fr}
+    .for-grid{grid-template-columns:1fr}
+    .steps{grid-template-columns:repeat(2,1fr)}
+    section{padding:64px 0}
+  }
+  @media (max-width:560px){
+    .steps{grid-template-columns:1fr}
+    .prep ul{grid-template-columns:1fr}
+    .work{grid-template-columns:118px 1fr; gap:18px; padding:18px}
+    .hero-ctas .btn{flex:1; justify-content:center; white-space:nowrap; padding:16px 12px; font-size:15px}
+    .hero-ctas .btn.mail-btn{flex-basis:100%}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="wordmark" href="#top"><span class="dot" aria-hidden="true"></span>APPCUT</a>
+    <nav class="nav-links" aria-label="ページ内リンク">
+      <a href="#difference">見せ方の違い</a>
+      <a href="#works">作例</a>
+      <a href="#pricing">料金</a>
+      <a href="#flow">制作の流れ</a>
+      <a href="#faq">よくある質問</a>
+      <a href="https://x.com/appcut_video" target="_blank" rel="noopener" aria-label="APPCUTのX（@appcut_video）を開く">X</a>
+    </nav>
+    <a class="nav-cta" href="mailto:hello@asobinote.com?subject=APPCUT%E5%88%B6%E4%BD%9C%E4%BE%9D%E9%A0%BC&body=APPCUT%E5%88%B6%E4%BD%9C%E4%BE%9D%E9%A0%BC%0A%0A%E3%83%BBSNS%20/%20ID%EF%BC%9A%0A%E3%83%BB%E3%82%A2%E3%83%97%E3%83%AA%E5%90%8D%EF%BC%9A%0A%E3%83%BB%E3%82%B9%E3%83%88%E3%82%A2URL%EF%BC%9A%0A%E3%83%BB%E7%B4%B9%E4%BB%8B%E3%81%97%E3%81%9F%E3%81%84%E6%A9%9F%E8%83%BD%E3%83%BB%E4%BD%BF%E3%81%84%E3%81%A9%E3%81%93%E3%82%8D%EF%BC%9A%0A%E3%83%BB%E4%BD%BF%E7%94%A8%E7%B4%A0%E6%9D%90%E3%81%AE%E5%85%B1%E6%9C%89%E3%83%AA%E3%83%B3%E3%82%AF%EF%BC%9A%0A%E3%83%BB%E5%AE%8C%E6%88%90%E5%8B%95%E7%94%BB%E3%81%AE%E5%AE%9F%E7%B8%BE%E6%8E%B2%E8%BC%89%EF%BC%9A%E5%8F%AF%20/%20%E4%B8%8D%E5%8F%AF%0A">制作を依頼する</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- hero -->
+  <div class="hero">
+    <div class="wrap hero-in">
+      <div>
+        <p class="rec"><span class="lamp" aria-hidden="true"></span>REC&nbsp;&nbsp;<span id="timecode">00:00:00:00</span></p>
+        <h1>アプリの画面録画を、<br /><span class="hl">CMにする。</span></h1>
+        <p class="hero-lead">
+          APPCUTは、個人開発アプリの紹介動画を作る制作サービスです。
+          せっかく作ったアプリも、画面録画のままでは魅力が伝わりません。
+          最初の数秒で「使ってみたい」と思わせる短い動画に仕上げます。
+        </p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="mailto:hello@asobinote.com?subject=APPCUT%E5%88%B6%E4%BD%9C%E4%BE%9D%E9%A0%BC&body=APPCUT%E5%88%B6%E4%BD%9C%E4%BE%9D%E9%A0%BC%0A%0A%E3%83%BBSNS%20/%20ID%EF%BC%9A%0A%E3%83%BB%E3%82%A2%E3%83%97%E3%83%AA%E5%90%8D%EF%BC%9A%0A%E3%83%BB%E3%82%B9%E3%83%88%E3%82%A2URL%EF%BC%9A%0A%E3%83%BB%E7%B4%B9%E4%BB%8B%E3%81%97%E3%81%9F%E3%81%84%E6%A9%9F%E8%83%BD%E3%83%BB%E4%BD%BF%E3%81%84%E3%81%A9%E3%81%93%E3%82%8D%EF%BC%9A%0A%E3%83%BB%E4%BD%BF%E7%94%A8%E7%B4%A0%E6%9D%90%E3%81%AE%E5%85%B1%E6%9C%89%E3%83%AA%E3%83%B3%E3%82%AF%EF%BC%9A%0A%E3%83%BB%E5%AE%8C%E6%88%90%E5%8B%95%E7%94%BB%E3%81%AE%E5%AE%9F%E7%B8%BE%E6%8E%B2%E8%BC%89%EF%BC%9A%E5%8F%AF%20/%20%E4%B8%8D%E5%8F%AF%0A">制作を依頼する →</a>
+          <a class="btn btn-ghost" href="#works">作例を見る</a>
+        </div>
+        <p class="hero-note"><strong>現在は紹介動画1本、一律800円です。</strong><br />依頼はメールから。紹介したい機能と素材のリンクを送るだけです。<br />メールでのご依頼・ご相談は <span class="mail-addr">hello@asobinote.com</span> へ。</p>
+      </div>
+
+      <div class="ba-zone">
+        <div class="ba" id="ba">
+          <div class="ba-layer" aria-hidden="true">
+            <div class="screen screen-before">
+              <div class="app-name">集中タイマー</div>
+              <div class="timer">25:00</div>
+              <div class="rows"><div class="row"></div><div class="row"></div><div class="row"></div></div>
+              <div class="flat-btn">スタート</div>
+            </div>
+          </div>
+          <div class="ba-layer ba-after" aria-hidden="true">
+            <div class="screen screen-after">
+              <div class="glow"></div>
+              <div class="app-name pop">FOCUS TIMER</div>
+              <div class="catch pop">集中、<br /><span>はじまる。</span></div>
+              <div class="timer pop">25:00</div>
+              <div class="chips pop"><span class="chip">通知オフ</span><span class="chip">記録が残る</span></div>
+              <div class="cta pop">今すぐはじめる</div>
+            </div>
+          </div>
+          <span class="ba-tag before">BEFORE</span>
+          <span class="ba-tag after">AFTER</span>
+          <div class="ba-handle" aria-hidden="true"><div class="ba-knob"><svg width="22" height="14" viewBox="0 0 22 14" fill="none" aria-hidden="true"><path d="M7 2 2 7l5 5M15 2l5 5-5 5" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <input type="range" id="ba-range" min="4" max="96" value="44"
+                 aria-label="画面録画のままの映像と、編集した映像の比較スライダー" />
+        </div>
+        <p class="ba-caption"><strong>ドラッグして比較</strong>できます。同じアプリでも、見せ方で印象は変わります。<br />※画面は見本用の架空アプリです。</p>
+      </div>
+    </div>
+
+    <div class="strip" aria-hidden="true">
+      <div class="strip-track" id="strip-track"></div>
+    </div>
+  </div>
+
+  <!-- difference -->
+  <section id="difference">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="sec-kicker">DIFFERENCE</p>
+        <h2>同じアプリなのに、<br />左だけ安っぽく見える理由。</h2>
+        <p class="sec-lead">違うのはアプリの中身ではなく、動かし方です。APPCUTが大切にしている3つの違いを、実際に動かして確かめてください。</p>
+      </div>
+
+      <div class="principles">
+        <div class="p-tabs" role="tablist" aria-label="見せ方の3つの違い">
+          <button class="p-tab" role="tab" aria-selected="true" data-mode="1">
+            <span class="num">01</span>
+            <span class="p-title"><span class="from">全部いっぺん</span><span class="arrow">→</span>1つずつ出す</span>
+            <p class="p-desc">要素を一度に見せると、目がどこを見ればいいか分かりません。順番に出すことで、伝えたい機能へ自然に視線が集まります。</p>
+          </button>
+          <button class="p-tab" role="tab" aria-selected="false" data-mode="2">
+            <span class="num">02</span>
+            <span class="p-title"><span class="from">同じ速さ</span><span class="arrow">→</span>速く出て、そっと止まる</span>
+            <p class="p-desc">一定速度の動きは機械的に見えます。勢いよく入って静かに止まる動きが、映像に上質な手触りを与えます。</p>
+          </button>
+          <button class="p-tab" role="tab" aria-selected="false" data-mode="3">
+            <span class="num">03</span>
+            <span class="p-title"><span class="from">ずっと全体</span><span class="arrow">→</span>見せたい所に寄る</span>
+            <p class="p-desc">画面全体を映し続けると、一番の売りが小さく埋もれます。寄って見せることで、機能の良さが一目で伝わります。</p>
+          </button>
+        </div>
+
+        <div class="demo-zone">
+          <div class="demo mode-1" id="demo" aria-hidden="true">
+            <div class="d-inner">
+              <div class="d-app">FOCUS TIMER</div>
+              <div class="d-el d-hero">集中、はじまる。</div>
+              <div class="d-el d-card c1">25分タイマー</div>
+              <div class="d-el d-card c2">通知を自動でオフ</div>
+              <div class="d-el d-card c3">集中の記録が残る</div>
+              <div class="d-el d-cta">今すぐはじめる</div>
+            </div>
+            <div class="d-focus" id="d-focus" hidden></div>
+          </div>
+          <button class="replay" id="replay" type="button">↻ もう一度再生</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- works -->
+  <section class="works" id="works">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="sec-kicker">WORKS</p>
+        <h2>作例</h2>
+        <p class="sec-lead">Instagramで公開している動画です。実際の動きとテンポを、そのままご覧ください。</p>
+      </div>
+
+      <div class="work-grid">
+        <a class="work" href="https://www.instagram.com/reel/Dg7e2Xnxs7p/" target="_blank" rel="noopener">
+          <div class="poster p1" aria-hidden="true">
+            <span class="play">▶</span>
+            <span class="p-copy">同じアプリなのに、<br />左だけ安っぽい。</span>
+          </div>
+          <div>
+            <span class="w-tag">COMPARISON</span>
+            <h3>同じアプリなのに、左だけ安っぽく見える理由</h3>
+            <p>同じ画面を左右に並べ、動かし方の違いだけで印象がどう変わるかを見せた比較動画です。</p>
+            <p class="w-link">Instagramで見る →</p>
+          </div>
+        </a>
+
+        <a class="work" href="https://www.instagram.com/appcut_video/" target="_blank" rel="noopener">
+          <div class="poster p2" aria-hidden="true">
+            <span class="play">▶</span>
+            <span class="p-copy">画面録画を、<br />CMにする。</span>
+          </div>
+          <div>
+            <span class="w-tag">INTRODUCTION</span>
+            <h3>APPCUT アカウント紹介</h3>
+            <p>画面録画のままの映像と、編集した版を並べた紹介動画です。ほかの投稿もこちらからご覧いただけます。</p>
+            <p class="w-link">Instagramで見る →</p>
+          </div>
+        </a>
+      </div>
+      <p class="works-note">※作例の画面は、見本のために作った架空のアプリです。ご依頼いただいた動画の掲載は、許可をいただいた場合のみ行います。</p>
+    </div>
+  </section>
+
+  <!-- for whom -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="sec-kicker">FOR YOU</p>
+        <h2>こんなときに、どうぞ。</h2>
+      </div>
+      <div class="for-grid">
+        <div class="for-card reveal">
+          <span class="f-num">CASE 01</span>
+          <h3>リリースしたのに、知られていない</h3>
+          <p>ストアに並べただけでは見つけてもらえません。SNSで流れる短い紹介動画が、最初の接点になります。</p>
+        </div>
+        <div class="for-card reveal">
+          <span class="f-num">CASE 02</span>
+          <h3>画面録画を投稿しても、反応がない</h3>
+          <p>最初の数秒で止まってもらえるかで決まります。見せたい機能に寄り、テンポよく伝える形に整えます。</p>
+        </div>
+        <div class="for-card reveal">
+          <span class="f-num">CASE 03</span>
+          <h3>新機能を、ちゃんと伝えたい</h3>
+          <p>アップデートの告知も、文字だけでは届きません。変わった所が一目で分かる動画にします。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- pricing -->
+  <section class="pricing" id="pricing">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="sec-kicker">PRICING</p>
+        <h2>料金プラン</h2>
+        <p class="sec-lead">現在は、紹介動画1本につき一律800円で受け付けています。</p>
+      </div>
+
+      <div class="price-panel reveal">
+        <div>
+          <p class="price-plan">APP INTRODUCTION VIDEO</p>
+          <h3>アプリ紹介動画</h3>
+          <p class="price-desc">紹介したい機能・使いどころが伝わる、短い紹介動画に仕上げます。まずはメールで、アプリ名とストアURL、素材の共有リンクを送ってください。</p>
+        </div>
+        <div class="price-figure">
+          <span class="price-flat">一律</span>
+          <p class="price-amount">800<span class="yen">円</span></p>
+          <p class="price-per">紹介動画1本あたり</p>
+        </div>
+        <div class="price-cta">
+          <a class="btn btn-primary" href="mailto:hello@asobinote.com?subject=APPCUT%E5%88%B6%E4%BD%9C%E4%BE%9D%E9%A0%BC&body=APPCUT%E5%88%B6%E4%BD%9C%E4%BE%9D%E9%A0%BC%0A%0A%E3%83%BBSNS%20/%20ID%EF%BC%9A%0A%E3%83%BB%E3%82%A2%E3%83%97%E3%83%AA%E5%90%8D%EF%BC%9A%0A%E3%83%BB%E3%82%B9%E3%83%88%E3%82%A2URL%EF%BC%9A%0A%E3%83%BB%E7%B4%B9%E4%BB%8B%E3%81%97%E3%81%9F%E3%81%84%E6%A9%9F%E8%83%BD%E3%83%BB%E4%BD%BF%E3%81%84%E3%81%A9%E3%81%93%E3%82%8D%EF%BC%9A%0A%E3%83%BB%E4%BD%BF%E7%94%A8%E7%B4%A0%E6%9D%90%E3%81%AE%E5%85%B1%E6%9C%89%E3%83%AA%E3%83%B3%E3%82%AF%EF%BC%9A%0A%E3%83%BB%E5%AE%8C%E6%88%90%E5%8B%95%E7%94%BB%E3%81%AE%E5%AE%9F%E7%B8%BE%E6%8E%B2%E8%BC%89%EF%BC%9A%E5%8F%AF%20/%20%E4%B8%8D%E5%8F%AF%0A">800円で制作を依頼する →</a>
+          <p>メールでのご依頼・ご相談は <span class="mail-addr">hello@asobinote.com</span> へ。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- flow -->
+  <section class="flow" id="flow">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="sec-kicker">FLOW</p>
+        <h2>制作の流れ</h2>
+        <p class="sec-lead">メールで送っていただいた内容をもとに制作します。素材は共有リンクでお渡しください。</p>
+      </div>
+
+      <div class="steps">
+        <div class="step reveal">
+          <div class="s-num">01</div>
+          <h3>メールで依頼</h3>
+          <p>アプリ名とストアURL、紹介したい機能・使いどころを送ってください。</p>
+        </div>
+        <div class="step reveal">
+          <div class="s-num">02</div>
+          <h3>素材を共有</h3>
+          <p>画面録画やスクリーンショットなど、使ってほしい素材の共有リンクをお渡しください。</p>
+        </div>
+        <div class="step reveal">
+          <div class="s-num">03</div>
+          <h3>制作</h3>
+          <p>紹介したい機能が伝わる構成で、短い紹介動画に仕上げます。</p>
+        </div>
+        <div class="step reveal">
+          <div class="s-num">04</div>
+          <h3>納品</h3>
+          <p>完成した動画をお渡しします。SNSへの投稿やストア掲載にそのままお使いください。</p>
+        </div>
+      </div>
+
+      <div class="prep reveal">
+        <h3>依頼前に用意しておくとスムーズなもの</h3>
+        <ul>
+          <li>アプリ名とストアのURL</li>
+          <li>紹介したい機能・使いどころ</li>
+          <li>画面録画や画像など、素材の共有リンク</li>
+          <li>連絡先（SNSのアカウント名・ID）</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- faq -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="sec-kicker">FAQ</p>
+        <h2>よくある質問</h2>
+      </div>
+      <div class="faq-list">
+        <details>
+          <summary>素材は何を渡せばいいですか？</summary>
+          <p>アプリの画面録画やスクリーンショットなど、使ってほしい素材の共有リンクをメールでお送りください。紹介したい機能・使いどころもあわせて教えてください。</p>
+        </details>
+        <details>
+          <summary>どんなアプリでも依頼できますか？</summary>
+          <p>個人開発のアプリを中心に受け付けています。まずはメールでアプリ名とストアURLを送ってください。内容を確認してご連絡します。</p>
+        </details>
+        <details>
+          <summary>料金や納期はどうなりますか？</summary>
+          <p>料金は現在、紹介動画1本につき一律800円です。納期はメールの内容を確認したうえでご案内します。</p>
+        </details>
+        <details>
+          <summary>完成した動画を、APPCUTの実績として掲載されますか？</summary>
+          <p>掲載の可否はメールでお知らせください。許可をいただいた場合のみ、実績として紹介します。</p>
+        </details>
+        <details>
+          <summary>相談だけでも大丈夫ですか？</summary>
+          <p>はい。作例を見て気になった点や、「こういう動画は作れる？」といった相談も、<span class="mail-addr">hello@asobinote.com</span>、またはInstagramやXのDMからどうぞ。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- final cta -->
+  <section class="final">
+    <div class="wrap final-in">
+      <p class="sec-kicker">CONTACT</p>
+      <h2>あなたのアプリも、<br />CMにしませんか。</h2>
+      <p class="sec-lead">現在は紹介動画1本、一律800円。紹介したい機能と素材のリンクを送るだけです。まずはメールでご依頼ください。<br />メールでのご依頼・ご相談は <span class="mail-addr" style="color:var(--hero-ink)">hello@asobinote.com</span> へ。</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="mailto:hello@asobinote.com?subject=APPCUT%E5%88%B6%E4%BD%9C%E4%BE%9D%E9%A0%BC&body=APPCUT%E5%88%B6%E4%BD%9C%E4%BE%9D%E9%A0%BC%0A%0A%E3%83%BBSNS%20/%20ID%EF%BC%9A%0A%E3%83%BB%E3%82%A2%E3%83%97%E3%83%AA%E5%90%8D%EF%BC%9A%0A%E3%83%BB%E3%82%B9%E3%83%88%E3%82%A2URL%EF%BC%9A%0A%E3%83%BB%E7%B4%B9%E4%BB%8B%E3%81%97%E3%81%9F%E3%81%84%E6%A9%9F%E8%83%BD%E3%83%BB%E4%BD%BF%E3%81%84%E3%81%A9%E3%81%93%E3%82%8D%EF%BC%9A%0A%E3%83%BB%E4%BD%BF%E7%94%A8%E7%B4%A0%E6%9D%90%E3%81%AE%E5%85%B1%E6%9C%89%E3%83%AA%E3%83%B3%E3%82%AF%EF%BC%9A%0A%E3%83%BB%E5%AE%8C%E6%88%90%E5%8B%95%E7%94%BB%E3%81%AE%E5%AE%9F%E7%B8%BE%E6%8E%B2%E8%BC%89%EF%BC%9A%E5%8F%AF%20/%20%E4%B8%8D%E5%8F%AF%0A">制作を依頼する →</a>
+        <a class="btn btn-ghost" href="https://www.instagram.com/appcut_video/" target="_blank" rel="noopener">Instagramを見る</a>
+        <a class="btn btn-ghost" href="https://x.com/appcut_video" target="_blank" rel="noopener" aria-label="APPCUTのX（@appcut_video）を開く">Xを見る</a>
+        <span class="btn btn-ghost mail-btn" aria-label="依頼用メールアドレス hello@asobinote.com">メール：<span class="mail-addr">hello@asobinote.com</span></span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <span class="foot-brand">APPCUT</span>
+    <a href="https://www.instagram.com/appcut_video/" target="_blank" rel="noopener">Instagram @appcut_video</a>
+    <a href="https://x.com/appcut_video" target="_blank" rel="noopener" aria-label="APPCUTのX（@appcut_video）を開く">X @appcut_video</a>
+    <a href="mailto:hello@asobinote.com?subject=APPCUT%E5%88%B6%E4%BD%9C%E4%BE%9D%E9%A0%BC&body=APPCUT%E5%88%B6%E4%BD%9C%E4%BE%9D%E9%A0%BC%0A%0A%E3%83%BBSNS%20/%20ID%EF%BC%9A%0A%E3%83%BB%E3%82%A2%E3%83%97%E3%83%AA%E5%90%8D%EF%BC%9A%0A%E3%83%BB%E3%82%B9%E3%83%88%E3%82%A2URL%EF%BC%9A%0A%E3%83%BB%E7%B4%B9%E4%BB%8B%E3%81%97%E3%81%9F%E3%81%84%E6%A9%9F%E8%83%BD%E3%83%BB%E4%BD%BF%E3%81%84%E3%81%A9%E3%81%93%E3%82%8D%EF%BC%9A%0A%E3%83%BB%E4%BD%BF%E7%94%A8%E7%B4%A0%E6%9D%90%E3%81%AE%E5%85%B1%E6%9C%89%E3%83%AA%E3%83%B3%E3%82%AF%EF%BC%9A%0A%E3%83%BB%E5%AE%8C%E6%88%90%E5%8B%95%E7%94%BB%E3%81%AE%E5%AE%9F%E7%B8%BE%E6%8E%B2%E8%BC%89%EF%BC%9A%E5%8F%AF%20/%20%E4%B8%8D%E5%8F%AF%0A">hello@asobinote.com</a>
+    <span class="mail-addr">hello@asobinote.com</span>
+    <span>個人開発アプリの紹介動画制作</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* timecode */
+  var tc = document.getElementById("timecode");
+  if (tc && !reduced) {
+    var start = Date.now();
+    setInterval(function(){
+      var t = Date.now() - start;
+      var f = Math.floor(t / 1000 * 24) % 24;
+      var s = Math.floor(t / 1000) % 60;
+      var m = Math.floor(t / 60000) % 60;
+      var h = Math.floor(t / 3600000);
+      function p(n){ return (n < 10 ? "0" : "") + n; }
+      tc.textContent = p(h) + ":" + p(m) + ":" + p(s) + ":" + p(f);
+    }, 42);
+  }
+
+  /* film strip */
+  var track = document.getElementById("strip-track");
+  if (track) {
+    var labels = ["BEFORE","AFTER","CUT","ZOOM","MOTION","TEMPO","FOCUS","APPCUT"];
+    var html = "";
+    for (var r = 0; r < 2; r++) {
+      for (var i = 0; i < 12; i++) {
+        html += '<div class="frame">' + labels[i % labels.length] + "</div>";
+      }
+    }
+    track.innerHTML = html;
+  }
+
+  /* before / after slider */
+  var ba = document.getElementById("ba");
+  var range = document.getElementById("ba-range");
+  function setPos(v){ ba.style.setProperty("--pos", v + "%"); }
+  if (ba && range) {
+    range.addEventListener("input", function(){ setPos(range.value); });
+    setPos(range.value);
+    if (!reduced) {
+      /* gentle intro sweep, stops on first interaction */
+      var t0 = null, interacted = false;
+      range.addEventListener("pointerdown", function(){ interacted = true; }, { once:true });
+      range.addEventListener("keydown", function(){ interacted = true; }, { once:true });
+      function sweep(ts){
+        if (interacted) return;
+        if (!t0) t0 = ts;
+        var k = Math.min((ts - t0) / 2200, 1);
+        var v = 44 + Math.sin(k * Math.PI * 2) * 20 * (1 - k);
+        range.value = v; setPos(v);
+        if (k < 1) requestAnimationFrame(sweep);
+        else { range.value = 44; setPos(44); }
+      }
+      requestAnimationFrame(sweep);
+    }
+  }
+
+  /* principle demo */
+  var demo = document.getElementById("demo");
+  var focus = document.getElementById("d-focus");
+  var tabs = document.querySelectorAll(".p-tab");
+  var currentMode = "1";
+  function playMode(mode){
+    currentMode = mode;
+    demo.className = "demo";
+    focus.hidden = mode !== "3";
+    /* restart animations */
+    void demo.offsetWidth;
+    demo.classList.add("mode-" + mode);
+  }
+  tabs.forEach(function(tab){
+    tab.addEventListener("click", function(){
+      tabs.forEach(function(t){ t.setAttribute("aria-selected", t === tab ? "true" : "false"); });
+      playMode(tab.getAttribute("data-mode"));
+    });
+  });
+  var replay = document.getElementById("replay");
+  if (replay) replay.addEventListener("click", function(){ playMode(currentMode); });
+
+  /* reveal on scroll */
+  var items = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !reduced) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    items.forEach(function(el){ io.observe(el); });
+  } else {
+    items.forEach(function(el){ el.classList.add("in"); });
+  }
+})();
+</script>
+</body>
+</html>
